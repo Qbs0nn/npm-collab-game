@@ -1,0 +1,28 @@
+{
+  "name": "npm-collab-game",
+  "version": "1.0.0",
+  "description": "Latarnia – tekstowa gra przygodowa w terminalu",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node src/cli.ts",
+    "check": "tsc",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Qbs0nn/npm-collab-game.git"
+  },
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Qbs0nn/npm-collab-game/issues"
+  },
+  "homepage": "https://github.com/Qbs0nn/npm-collab-game#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
