@@ -1,7 +1,19 @@
 {
     "game": {
+        "flags": {
+            "pickedAK47": false,
+            "metAbubab": false,
+            "oldManOutcome": null,
+            "goatsDelivered": false,
+            "learntArabic": false,
+            "gotCables": false,
+            "electricityBack": false,
+            "heardPhoneCall": false,
+            "bossDefeated": false,
+            "ending": null
+        },
         "player": {
-            "id": 1,
+            "id": "1",
             "name": "Jeff",
             "stats": {
                 "health": 100,
@@ -13,7 +25,7 @@
         },
         "enemies": [
             {
-                "id": 1,
+                "id": "1",
                 "name": "Sprzedawca dywanów",
                 "health": 40,
                 "attacks": [
@@ -28,10 +40,10 @@
                 ]
             },
             {
-                "id": 2,
+                "id": "2",
                 "name": "Czarna koza",
                 "health": 17,
-                "atatcks": [
+                "attacks": [
                     {
                         "name": "Szarża",
                         "damage": 30
@@ -39,7 +51,7 @@
                 ]
             },
             {
-                "id": 3,
+                "id": "3",
                 "name": "Saddam",
                 "health": 50,
                 "attacks": [
@@ -57,6 +69,54 @@
                     }
                 ]
             }
-        ]
+        ],
+        "locations": [
+            {
+                "id": "1",
+                "name": "Centrum bazaru",
+                "connections": [],
+                "locked": {
+                    "locationsId": { "need": "flags_name", "text": "" }
+                },
+                "npc": [],
+                "items": []
+            }
+        ],
+        "quests": [
+            {
+                "id": "1",
+                "name": "Uczta z mięsem",
+                "description": "Abubab zlecił ci pozyskanie dla niego paru kóz na jego kraftowe mięso. Zdobądź je, a ten nauczy się odczytywanie arabskiego.",
+                "givenBy": "Abubab",
+                "startOfQuest": [],
+                "goal": {
+                    "type": "give | go_to | fight | flags", "worth": ""
+                },
+                "reward": {
+                    "flags": {},
+                    "items": []
+                }
+            }
+        ],
+        "inventory": [
+            {
+                "id": "",
+                "name": "",
+                "type": "weapon | quest | food | trash",
+                "description": "",
+                "damage": 0
+            }
+        ],
+        "dialogues": {
+            "dialogueId": {
+                "start": {
+                    "speaker": "",
+                    "text": "",
+                    "options": [
+                        { "text": "", "only_when": "", "continue": ""}
+                    ]
+                }
+            }
+        }
     }   
 }
