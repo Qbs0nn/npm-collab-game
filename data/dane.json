@@ -1,0 +1,28 @@
+{
+    "game": {
+        "player": {
+            "id": 1,
+            "name": "Jeff",
+            "stats": {
+                "health": 100,
+                "attack": 15
+            },
+            "hasWeapon": false,
+            "money": 3,
+            "inventory": []
+        },
+        "enemies": [
+            {
+                "id": 1,
+                "name": "carpet seller",
+                "stats": {
+                    "health": 40,
+                    "attack": 12
+                },
+                "attacks": {
+                    
+                }
+            }
+        ]
+    }   
+}

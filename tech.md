@@ -96,3 +96,13 @@ Wczytane JSON traktujcie jako `unknown`. Samo `as StanGry` omija sprawdzenie. Ro
 3. Odtwórzcie usterkę na małych danych i zachowajcie próbę przed naprawą. Po naprawie uprośćcie jeden fragment i ponownie uruchomcie sprawdzenie typów oraz testy.
 
 Zespół sam ustala podział. W parze jedna osoba może napisać i przetestować przejście lokacji, druga terminal i dysk. W trójce trzecia może zacząć walkę i zadania na danych w pamięci. Przy pierwszej integracji każdy sprawdza fragment partnera. [Testy Node](https://nodejs.org/docs/latest-v24.x/api/test.html) · [Widok 1](obrazy/01.png) · [Widok 2](obrazy/02.png) · [Widok 3](obrazy/03.png).
+
+
+src/types.ts      // StanGry, Akcja (unia rozróżniana), definicje świata
+src/world.ts      // wczytanie i walidacja JSON świata (ID drogi → istniejąca lokacja)
+src/engine.ts     // dostepneAkcje(stan, swiat), wykonaj(stan, akcja) → {stan, komunikat}
+src/combat.ts     // czyste funkcje walki
+src/save.ts       // zapis/odczyt + walidacja unknown → StanGry
+src/cli.ts        // readline, menu, pętla
+data/latarnia.json, data/latarnia-pomost.json
+test/*.test.ts
