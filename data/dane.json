@@ -1,5 +1,6 @@
 {
     "game": {
+        "start": { "location": "bazar", "dialogue": "intro" },
         "flags": {
             "pickedAK47": false,
             "metAbubab": false,
@@ -13,7 +14,7 @@
             "ending": null
         },
         "player": {
-            "id": "1",
+            "id": "jeff",
             "name": "Jeff",
             "stats": {
                 "health": 100,
@@ -25,7 +26,7 @@
         },
         "enemies": [
             {
-                "id": "1",
+                "id": "carpet_seller",
                 "name": "Sprzedawca dywanów",
                 "health": 40,
                 "attacks": [
@@ -40,7 +41,7 @@
                 ]
             },
             {
-                "id": "2",
+                "id": "black_goat",
                 "name": "Czarna koza",
                 "health": 17,
                 "attacks": [
@@ -51,7 +52,7 @@
                 ]
             },
             {
-                "id": "3",
+                "id": "SH",
                 "name": "Saddam",
                 "health": 50,
                 "attacks": [
@@ -70,13 +71,49 @@
                 ]
             }
         ],
+        "npcs": [
+            {
+                "id": "abubab",
+                "name": "Abubab",
+                "location": "kebab_store",
+                "dialogue": "abubab_1"
+            },
+            {
+                "id": "old_man",
+                "name": "Dziad Mehmet",
+                "location": "bazar",
+                "dialogue": "insult"                
+            },
+            {
+                "id": "preacher",
+                "name": "Sheikh Abd al-Jabbar Zayn al-Abudin Ibn Najm al-Din al-Andalusi",
+                "location": "mosque",
+                "dialogue": "preacher"
+            },
+            {
+                "id": "goat_seller",
+                "name": "Sprzedawca kóz",
+                "location": "goat_shop",
+                "dialogue": "goats"
+            },
+            {
+                "id": "plant_owner",
+                "name": "Abu al-Shibshib",
+                "location": "power_plant",
+                "dialogue": "power"
+            }
+        ],
         "locations": [
             {
-                "id": "1",
+                "id": "bazar",
                 "name": "Centrum bazaru",
-                "connections": [],
+                "description": "",
+                "connections": ["kebab_store", "mosque", "goat_shop"],
                 "locked": {
-                    "locationsId": { "need": "flags_name", "text": "" }
+                    "goat_shop": { 
+                        "requirement": "metAbubab", 
+                        "text": ""
+                    }
                 },
                 "npc": [],
                 "items": []
