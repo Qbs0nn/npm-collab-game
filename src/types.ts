@@ -34,8 +34,8 @@ export type Location = {
     exits: string[],
     npcs: string[],
     items: string[],
-    encounter: { enemy: string, from: string | null, flag: string, endsGame: boolean } | null
-    guard: { enemy: string, count: number, skippedBy: "stealth", flag: string} | null
+    encounter: Encounter | null
+    guard: Guard | null
 }
 
 export type Level = {
@@ -61,12 +61,11 @@ export type World = {
     rules: { death: string, levelUpText: string, levels: Level[] },
     player: { xp: number, health: number, money: number, stealthFrom: string },
     locations: Map<string, Location>
-    npcs: Map<string, { id: string, name: string, dialogues: Dialogue[] }>,
+    npcs: Map<string, Npc>
     items: Map<string, Item>,
     flags: Set<string>,
     enemies: Map<string, Enemy>,
-    quests: { id: string, title: string, startFlag: string, doneFlag: string,
-             reward: { xp: number, money: number} }[],
+    quests: Quest[]
 }
 
 export type Battle = {
@@ -77,6 +76,10 @@ export type Battle = {
     flag: string,
     endsGame: boolean
 }
+
+export type Encounter = { enemy: string, from: string | null, flag: string, endsGame: boolean }
+export type Guard = { enemy: string, count: number, skippedBy: "stealth", flag: string }
+export type Npc = { id: string, name: string, dialogues: Dialogue[] }
 
 export type GameState = {
     location: string,
