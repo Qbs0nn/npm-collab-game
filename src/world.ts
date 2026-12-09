@@ -48,3 +48,7 @@ class Reader {
         return this.strs(v, at);
     }
 }
+
+// export function parseRequirements(s: string): Requirement {
+//     if(s.startsWith("hasItem:"))
+// }
