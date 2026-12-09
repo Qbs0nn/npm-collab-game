@@ -1,159 +1,172 @@
 {
     "game": {
-        "start": { "location": "bazar", "dialogue": "intro" },
-        "flags": {
-            "pickedAK47": false,
-            "metAbubab": false,
-            "oldManOutcome": null,
-            "goatsDelivered": false,
-            "learntArabic": false,
-            "gotCables": false,
-            "electricityBack": false,
-            "heardPhoneCall": false,
-            "bossDefeated": false,
-            "ending": null
-        },
+        "start": "bazar",
+        "intro": "Jesteś głodny i masz 3 dinary. Jedyne, co zostaje, to Kebab Store.",
+        "ending": "S.H. leży na ziemi. Bagdad znów ma prąd, a ty masz dość kebabów.",
         "player": {
-            "id": "jeff",
             "name": "Jeff",
             "stats": {
                 "health": 100,
-                "attack": 15
+                "attack": 15,
+                "stealth": false
             },
-            "hasWeapon": false,
             "money": 3,
             "inventory": []
         },
-        "enemies": [
+        "flags": [
+            { "id": "dziadek_pokonany", "value": false, "opis": "walka lub remis z dziadkiem na bazarze (pierwsze wyjście z Kebab Store)" },
+            { "id": "koza_quest", "value": false, "opis": "Abubab dał quest na kozę" },
+            { "id": "koza_oddana", "value": false, "opis": "koza oddana Abubabowi" },
+            { "id": "prad_quest", "value": false, "opis": "Abubab dał quest na prąd" },
+            { "id": "prad_wlaczony", "value": false, "opis": "prąd włączony w elektrowni" },
+            { "id": "wyrzucony", "value": false, "opis": "Abubab wyrzucił gracza na ulicę" },
+            { "id": "arabski", "value": false, "opis": "gracz nauczył się arabskiego u imama" },
+            { "id": "sh_pokonany", "value": false, "opis": "S.H. pokonany, koniec gry" }
+        ],
+        "locations": [
             {
-                "id": "carpet_seller",
-                "name": "Sprzedawca dywanów",
-                "health": 40,
-                "attacks": [
-                    {
-                        "name": "Przelot na dywanie",
-                        "damage": 15
-                    },
-                    {
-                        "name": "Odkurzanie",
-                        "damage": 10
-                    }
-                ]
+                "id": "bazar",
+                "name": "Bazar Bagdad",
+                "description": "Tłum, kurz i zapach kebaba. Sprzedawca dywanów patrzy na ciebie wilkiem.",
+                "exits": ["kebab_store", "goat_shop", "elektrownia", "meczet"],
+                "npcs": [],
+                "items": [],
+                "encounter": { "enemy": "dziadek", "from": "kebab_store", "flag": "dziadek_pokonany" }
             },
             {
-                "id": "black_goat",
-                "name": "Czarna koza",
-                "health": 17,
-                "attacks": [
-                    {
-                        "name": "Szarża",
-                        "damage": 30
-                    }
-                ]
+                "id": "kebab_store",
+                "name": "Kebab Store",
+                "description": "Telewizor, zapach kebaba i brzuch Abubaba za ladą. W lost & found leży trochę rupieci.",
+                "exits": ["bazar", "kryjowka"],
+                "npcs": ["abubab"],
+                "items": ["ak47", "stara_nokia", "klapek"]
             },
             {
-                "id": "SH",
-                "name": "Saddam",
-                "health": 50,
-                "attacks": [
-                    {
-                        "name": "Wall street terror",
-                        "damage": 12
-                    },
-                    {
-                        "name": "Zdobywca wież",
-                        "damage": 20
-                    },
-                    {
-                        "name": "S.H signature",
-                        "damage": 25
-                    }
-                ]
+                "id": "goat_shop",
+                "name": "Goat Shop",
+                "description": "Kozy beczą przy każdym kroku.",
+                "requires": "koza_quest",
+                "exits": ["bazar"],
+                "npcs": ["sprzedawca_koz"],
+                "items": ["koza"],
+                "guard": { "enemy": "straznik_koz", "count": 2, "skippedBy": "stealth" }
+            },
+            {
+                "id": "elektrownia",
+                "name": "Elektrownia",
+                "description": "Prywatna, należy do gościa w klapkach. Prąd w mieście nie działa.",
+                "requires": "prad_quest",
+                "exits": ["bazar"],
+                "npcs": ["gosc_w_klapkach"],
+                "items": []
+            },
+            {
+                "id": "meczet",
+                "name": "Meczet",
+                "description": "Cisza. Imam siedzi na dywanie i masuje kolano.",
+                "requires": "wyrzucony",
+                "exits": ["bazar"],
+                "npcs": ["imam"],
+                "items": []
+            },
+            {
+                "id": "kryjowka",
+                "name": "Kryjówka",
+                "description": "Pod Kebab Store siedzi S.H. Byłeś jego dostawcą kebabów.",
+                "requires": "arabski",
+                "exits": ["kebab_store"],
+                "npcs": ["sh"],
+                "items": [],
+                "encounter": { "enemy": "sh", "flag": "sh_pokonany", "endsGame": true }
             }
         ],
         "npcs": [
             {
                 "id": "abubab",
                 "name": "Abubab",
-                "location": "kebab_store",
-                "dialogue": "abubab_1"
+                "dialogues": [
+                    { "if": ["arabski"], "say": "Tak, szefie. Tak, kozy są. Ten idiota wciąż myśli, że cię szuka." },
+                    { "if": ["wyrzucony"], "say": "Mówiłem: wynocha!" },
+                    { "if": ["prad_wlaczony"], "say": "Prąd jest. Arabskiego cię nie nauczę. Wynocha na ulicę!", "set": ["wyrzucony"] },
+                    { "if": ["prad_quest"], "say": "Prąd, głupku. Elektrownia." },
+                    { "if": ["koza_quest", "hasItem:koza"], "say": "Masz kozę! Teraz włącz prąd w elektrowni.", "take": "koza", "set": ["koza_oddana", "prad_quest"] },
+                    { "if": ["koza_quest"], "say": "Koza. Jedna. Co ty tu jeszcze robisz?" },
+                    { "say": "Nie wyglądasz mi na jednego z naszych... Ale jak masz czym płacić, to jesteś mile widziany. Przynieś kozę.", "set": ["koza_quest"] }
+                ]
             },
             {
-                "id": "old_man",
-                "name": "Dziad Mehmet",
-                "location": "bazar",
-                "dialogue": "insult"                
-            },
-            {
-                "id": "preacher",
-                "name": "Sheikh Abd al-Jabbar Zayn al-Abudin Ibn Najm al-Din al-Andalusi",
-                "location": "mosque",
-                "dialogue": "preacher"
-            },
-            {
-                "id": "goat_seller",
+                "id": "sprzedawca_koz",
                 "name": "Sprzedawca kóz",
-                "location": "goat_shop",
-                "dialogue": "goats"
+                "dialogues": [
+                    { "say": "Koza 300 dolarów. Wczoraj 30. Wczoraj nie przyszedł Amerykanin." }
+                ]
             },
             {
-                "id": "plant_owner",
-                "name": "Abu al-Shibshib",
-                "location": "power_plant",
-                "dialogue": "power"
+                "id": "gosc_w_klapkach",
+                "name": "Gość w klapkach",
+                "dialogues": [
+                    { "if": ["prad_wlaczony"], "say": "Prąd jest. Pierwsze, co się zapala w mieście, to telewizor Abubaba." },
+                    { "say": "Elektrownia jest moja. Za włączenie biorę opłatę... ale dziś mam dobry humor. [Włączasz prąd]", "set": ["prad_wlaczony"] }
+                ]
+            },
+            {
+                "id": "imam",
+                "name": "Imam",
+                "dialogues": [
+                    { "if": ["arabski"], "say": "Kolano znowu boli." },
+                    { "say": "Mówiłem ci o moim kolanie? [20 minut później] Dobra, nauczę cię arabskiego.", "set": ["arabski"] }
+                ]
+            },
+            {
+                "id": "sh",
+                "name": "S.H.",
+                "dialogues": [
+                    { "say": "Aaa, to ty. Dostawca kebabów. Przyszedłeś mnie zabić?" }
+                ]
             }
         ],
-        "locations": [
+        "items": [
+            { "id": "ak47", "name": "AK-47", "attackBonus": 5 },
+            { "id": "stara_nokia", "name": "Stara Nokia", "attackBonus": 0 },
+            { "id": "klapek", "name": "Klapek", "attackBonus": 0 },
+            { "id": "koza", "name": "Koza", "attackBonus": 0 }
+        ],
+        "enemies": [
             {
-                "id": "bazar",
-                "name": "Centrum bazaru",
-                "description": "",
-                "connections": ["kebab_store", "mosque", "goat_shop"],
-                "locked": {
-                    "goat_shop": { 
-                        "requirement": "metAbubab", 
-                        "text": ""
-                    }
-                },
-                "npc": [],
-                "items": []
+                "id": "dziadek",
+                "name": "Dziadek ze straganu",
+                "stats": { "health": 40, "attack": 12 },
+                "intro": "„Ale ma pan ładną córkę!” To nie córka, to żona. Dziadek patrzy na ciebie bardzo źle.",
+                "standoff": { "if": "hasItem:ak47", "text": "Wyciągasz kałacha, dziadek wyciąga swojego, a z okolicznych straganów jeszcze 14 osób. Remis. Wszyscy chowają broń i idą dalej." }
+            },
+            {
+                "id": "straznik_koz",
+                "name": "Strażnik koz",
+                "stats": { "health": 30, "attack": 10 }
+            },
+            {
+                "id": "sh",
+                "name": "S.H.",
+                "stats": { "health": 120, "attack": 18 }
             }
         ],
         "quests": [
             {
-                "id": "1",
-                "name": "Uczta z mięsem",
-                "description": "Abubab zlecił ci pozyskanie dla niego paru kóz na jego kraftowe mięso. Zdobądź je, a ten nauczy się odczytywanie arabskiego.",
-                "givenBy": "Abubab",
-                "startOfQuest": [],
-                "goal": {
-                    "type": "give | go_to | fight | flags", "worth": ""
-                },
-                "reward": {
-                    "flags": {},
-                    "items": []
-                }
-            }
-        ],
-        "inventory": [
+                "id": "koza",
+                "title": "Koza dla Abubaba",
+                "description": "Zdobądź kozę w Goat Shopie i zanieś ją do Kebab Store.",
+                "startFlag": "koza_quest",
+                "doneFlag": "koza_oddana",
+                "reward": 20
+            },
             {
-                "id": "",
-                "name": "",
-                "type": "weapon | quest | food | trash",
-                "description": "",
-                "damage": 0
+                "id": "prad",
+                "title": "Włącz prąd",
+                "description": "Włącz prąd w elektrowni.",
+                "startFlag": "prad_quest",
+                "doneFlag": "prad_wlaczony",
+                "reward": 0
             }
-        ],
-        "dialogues": {
-            "dialogueId": {
-                "start": {
-                    "speaker": "",
-                    "text": "",
-                    "options": [
-                        { "text": "", "only_when": "", "continue": ""}
-                    ]
-                }
-            }
-        }
-    }   
+        ]
+    }
 }
