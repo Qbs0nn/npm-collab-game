@@ -1,32 +1,56 @@
 {
     "game": {
         "start": "bazar",
-        "intro": "Jesteś głodny i masz 3 dinary. Jedyne, co zostaje, to Kebab Store.",
+        "currency": "dinary",
+        "intro": "Jesteś głodny i masz 15 dinarów. Jedyne, co zostaje, to Kebab Store.",
         "ending": "S.H. leży na ziemi. Bagdad znów ma prąd, a ty masz dość kebabów.",
+        "rules": {
+            "combat": {
+                "actions": ["atak", "ucieczka", "uzyj_przedmiotu"],
+                "playerStrikesFirst": true,
+                "defeatedEnemyCounterattacks": false,
+                "fleeTo": "previous",
+                "fleeEnemyFreeHit": true,
+                "enemyHealthResetsOnFlee": true,
+                "useItemCostsTurn": true,
+                "usableInCombat": ["heal"]
+            },
+            "death": {
+                "text": "Padasz w kurz Bagdadu. Ktoś zabiera ci klapki. Koniec.",
+                "restart": "new_game"
+            },
+            "leveling": {
+                "healOnLevelUp": true,
+                "levelUpText": "Awans! Poziom {level}. Czujesz się bardziej jak lokals.",
+                "levels": [
+                    { "level": 1, "xp": 0,   "maxHealth": 100, "attack": 15 },
+                    { "level": 2, "xp": 20,  "maxHealth": 115, "attack": 23 },
+                    { "level": 3, "xp": 45,  "maxHealth": 130, "attack": 31 },
+                    { "level": 4, "xp": 75,  "maxHealth": 145, "attack": 39 },
+                    { "level": 5, "xp": 110, "maxHealth": 160, "attack": 47 }
+                ]
+            }
+        },
         "player": {
             "name": "Jeff",
-            "stats": {
-                "level": 1,
-                "health": 100,
-                "maxHealth": 100,
-                "baseAttack": 15
-            },
+            "xp": 0,
+            "health": 100,
             "stealthFrom": "nauka_rabusia",
             "equipped": null,
-            "money": 3,
+            "money": 15,
             "inventory": []
         },
         "flags": [
-            { "id": "dziadek_pokonany", "value": false, "opis": "walka lub remis z dziadkiem na bazarze (pierwsze wyjście z Kebab Store)" },
-            { "id": "koza_quest", "value": false, "opis": "Abubab dał quest na kozę" },
-            { "id": "koza_oddana", "value": false, "opis": "koza oddana Abubabowi" },
-            { "id": "prad_quest", "value": false, "opis": "Abubab dał quest na prąd" },
-            { "id": "prad_wlaczony", "value": false, "opis": "prąd włączony w elektrowni" },
-            { "id": "wyrzucony", "value": false, "opis": "Abubab wyrzucił gracza na ulicę" },
-            { "id": "arabski", "value": false, "opis": "gracz nauczył się arabskiego u imama" },
-            { "id": "sh_pokonany", "value": false, "opis": "S.H. pokonany, koniec gry" },
-            { "id": "nauka_rabusia", "value": false, "opis": "Lokalny rabuś uczy cię cichego działania. Daje stealth." },
-            { "id": "straznicy_pokonani", "value": false, "opis": "strażnicy koz pokonani lub ominięci" }
+            { "id": "dziadek_pokonany", "opis": "walka lub remis z dziadkiem na bazarze (pierwsze wyjście z Kebab Store)" },
+            { "id": "koza_quest", "opis": "Abubab dał quest na kozę" },
+            { "id": "koza_oddana", "opis": "koza oddana Abubabowi" },
+            { "id": "prad_quest", "opis": "Abubab dał quest na prąd" },
+            { "id": "prad_wlaczony", "opis": "prąd włączony w elektrowni" },
+            { "id": "wyrzucony", "opis": "Abubab wyrzucił gracza na ulicę" },
+            { "id": "arabski", "opis": "gracz nauczył się arabskiego u imama" },
+            { "id": "sh_pokonany", "opis": "S.H. pokonany, koniec gry" },
+            { "id": "nauka_rabusia", "opis": "Lokalny rabuś uczy cię cichego działania. Daje stealth." },
+            { "id": "straznicy_pokonani", "opis": "strażnicy koz pokonani lub ominięci" }
         ],
         "locations": [
             {
@@ -155,18 +179,26 @@
                 "id": "dziadek",
                 "name": "Dziadek ze straganu",
                 "stats": { "health": 40, "attack": 12 },
+                "xp": 20,
                 "intro": "„Ale ma pan ładną córkę!” To nie córka, to żona. Dziadek patrzy na ciebie bardzo źle.",
-                "standoff": { "if": "hasItem:ak47", "text": "Wyciągasz kałacha, dziadek wyciąga swojego, a z okolicznych straganów jeszcze 14 osób. Remis. Wszyscy chowają broń i idą dalej." }
+                "standoff": {
+                    "if": "isEquipped:ak47",
+                    "text": "Wyciągasz kałacha, dziadek wyciąga swojego, a z okolicznych straganów jeszcze 14 osób. Remis. Wszyscy chowają broń i idą dalej.",
+                    "set": ["dziadek_pokonany"],
+                    "xp": 20
+                }
             },
             {
                 "id": "straznik_koz",
                 "name": "Strażnik koz",
-                "stats": { "health": 30, "attack": 10 }
+                "stats": { "health": 30, "attack": 10 },
+                "xp": 15
             },
             {
                 "id": "sh",
                 "name": "S.H.",
-                "stats": { "health": 120, "attack": 18 }
+                "stats": { "health": 150, "attack": 20 },
+                "xp": 0
             }
         ],
         "quests": [
@@ -176,7 +208,7 @@
                 "description": "Zdobądź kozę w Goat Shopie i zanieś ją do Kebab Store.",
                 "startFlag": "koza_quest",
                 "doneFlag": "koza_oddana",
-                "reward": 20
+                "reward": { "xp": 30, "money": 20 }
             },
             {
                 "id": "prad",
@@ -184,7 +216,7 @@
                 "description": "Włącz prąd w elektrowni.",
                 "startFlag": "prad_quest",
                 "doneFlag": "prad_wlaczony",
-                "reward": 0
+                "reward": { "xp": 30, "money": 0 }
             }
         ]
     }
