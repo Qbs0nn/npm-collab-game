@@ -6,10 +6,13 @@
         "player": {
             "name": "Jeff",
             "stats": {
+                "level": 1,
                 "health": 100,
-                "attack": 15,
-                "stealth": false
+                "maxHealth": 100,
+                "baseAttack": 15
             },
+            "stealthFrom": "nauka_rabusia",
+            "equipped": null,
             "money": 3,
             "inventory": []
         },
@@ -21,15 +24,17 @@
             { "id": "prad_wlaczony", "value": false, "opis": "prąd włączony w elektrowni" },
             { "id": "wyrzucony", "value": false, "opis": "Abubab wyrzucił gracza na ulicę" },
             { "id": "arabski", "value": false, "opis": "gracz nauczył się arabskiego u imama" },
-            { "id": "sh_pokonany", "value": false, "opis": "S.H. pokonany, koniec gry" }
+            { "id": "sh_pokonany", "value": false, "opis": "S.H. pokonany, koniec gry" },
+            { "id": "nauka_rabusia", "value": false, "opis": "Lokalny rabuś uczy cię cichego działania. Daje stealth." },
+            { "id": "straznicy_pokonani", "value": false, "opis": "strażnicy koz pokonani lub ominięci" }
         ],
         "locations": [
             {
                 "id": "bazar",
                 "name": "Bazar Bagdad",
-                "description": "Tłum, kurz i zapach kebaba. Sprzedawca dywanów patrzy na ciebie wilkiem.",
+                "description": "Tłum, kurz i zapach kebaba. Sprzedawca dywanów patrzy na ciebie wilkiem. W cieniu straganu ktoś obraca w palcach nóż.",
                 "exits": ["kebab_store", "goat_shop", "elektrownia", "meczet"],
-                "npcs": [],
+                "npcs": ["rabus"],
                 "items": [],
                 "encounter": { "enemy": "dziadek", "from": "kebab_store", "flag": "dziadek_pokonany" }
             },
@@ -49,25 +54,25 @@
                 "exits": ["bazar"],
                 "npcs": ["sprzedawca_koz"],
                 "items": ["koza"],
-                "guard": { "enemy": "straznik_koz", "count": 2, "skippedBy": "stealth" }
+                "guard": { "enemy": "straznik_koz", "count": 2, "skippedBy": "stealth", "flag": "straznicy_pokonani" }
             },
             {
                 "id": "elektrownia",
                 "name": "Elektrownia",
-                "description": "Prywatna, należy do gościa w klapkach. Prąd w mieście nie działa.",
+                "description": "Prywatna, należy do gościa w klapkach. Prąd w mieście nie działa. Na ścianie wisi zakurzona apteczka.",
                 "requires": "prad_quest",
                 "exits": ["bazar"],
                 "npcs": ["gosc_w_klapkach"],
-                "items": []
+                "items": ["apteczka"]
             },
             {
                 "id": "meczet",
                 "name": "Meczet",
-                "description": "Cisza. Imam siedzi na dywanie i masuje kolano.",
+                "description": "Cisza. Imam siedzi na dywanie i masuje kolano. Obok leży drugi, zwinięty dywan.",
                 "requires": "wyrzucony",
                 "exits": ["bazar"],
                 "npcs": ["imam"],
-                "items": []
+                "items": ["dywan"]
             },
             {
                 "id": "kryjowka",
@@ -91,7 +96,16 @@
                     { "if": ["prad_quest"], "say": "Prąd, głupku. Elektrownia." },
                     { "if": ["koza_quest", "hasItem:koza"], "say": "Masz kozę! Teraz włącz prąd w elektrowni.", "take": "koza", "set": ["koza_oddana", "prad_quest"] },
                     { "if": ["koza_quest"], "say": "Koza. Jedna. Co ty tu jeszcze robisz?" },
-                    { "say": "Nie wyglądasz mi na jednego z naszych... Ale jak masz czym płacić, to jesteś mile widziany. Przynieś kozę.", "set": ["koza_quest"] }
+                    { "say": "Nie wyglądasz mi na jednego z naszych... Ale jak masz czym płacić, to jesteś mile widziany. Masz kebaba na drogę. Przynieś kozę.", "give": "kebab", "set": ["koza_quest"] }
+                ]
+            },
+            {
+                "id": "rabus",
+                "name": "Rabuś",
+                "dialogues": [
+                    { "if": ["nauka_rabusia"], "say": "Chodzisz już ciszej niż kot. Nie zawiedź mnie." },
+                    { "if": ["dziadek_pokonany"], "say": "Widziałem, jak załatwiłeś sprawę z dziadkiem. Masz nóż i słuchaj: stopa na pięcie, oddech przez nos. Teraz nikt cię nie usłyszy.", "give": "noz", "set": ["nauka_rabusia"] },
+                    { "say": "Spadaj, turysto. Pogadamy, jak się pokażesz na bazarze." }
                 ]
             },
             {
@@ -114,7 +128,7 @@
                 "name": "Imam",
                 "dialogues": [
                     { "if": ["arabski"], "say": "Kolano znowu boli." },
-                    { "say": "Mówiłem ci o moim kolanie? [20 minut później] Dobra, nauczę cię arabskiego.", "set": ["arabski"] }
+                    { "say": "Mówiłem ci o moim kolanie? [20 minut później] Dobra, nauczę cię arabskiego. Weź herbatę, przyda ci się.", "give": "herbata", "set": ["arabski"] }
                 ]
             },
             {
@@ -126,10 +140,15 @@
             }
         ],
         "items": [
-            { "id": "ak47", "name": "AK-47", "attackBonus": 5 },
-            { "id": "stara_nokia", "name": "Stara Nokia", "attackBonus": 0 },
-            { "id": "klapek", "name": "Klapek", "attackBonus": 0 },
-            { "id": "koza", "name": "Koza", "attackBonus": 0 }
+            { "id": "ak47", "name": "AK-47", "type": "weapon", "attackBonus": 5 },
+            { "id": "noz", "name": "Nóż rabusia", "type": "weapon", "attackBonus": 3 },
+            { "id": "stara_nokia", "name": "Stara Nokia", "type": "junk" },
+            { "id": "klapek", "name": "Klapek", "type": "junk" },
+            { "id": "dywan", "name": "Dywan", "type": "junk" },
+            { "id": "koza", "name": "Koza", "type": "quest" },
+            { "id": "herbata", "name": "Herbata miętowa", "type": "heal", "heal": 15 },
+            { "id": "kebab", "name": "Kebab", "type": "heal", "heal": 25 },
+            { "id": "apteczka", "name": "Apteczka", "type": "heal", "heal": 50 }
         ],
         "enemies": [
             {
