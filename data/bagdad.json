@@ -5,16 +5,6 @@
         "intro": "Jesteś głodny i masz 15 dinarów. Jedyne, co zostaje, to Kebab Store.",
         "ending": "S.H. leży na ziemi. Bagdad znów ma prąd, a ty masz dość kebabów.",
         "rules": {
-            "combat": {
-                "actions": ["atak", "ucieczka", "uzyj_przedmiotu"],
-                "playerStrikesFirst": true,
-                "defeatedEnemyCounterattacks": false,
-                "fleeTo": "previous",
-                "fleeEnemyFreeHit": true,
-                "enemyHealthResetsOnFlee": true,
-                "useItemCostsTurn": true,
-                "usableInCombat": ["heal"]
-            },
             "death": {
                 "text": "Padasz w kurz Bagdadu. Ktoś zabiera ci klapki. Koniec.",
                 "restart": "new_game"
