@@ -1,10 +1,10 @@
 export type Requirement = 
-    | {rodzaj: "flaga", id: string}
-    | {rodzaj: "maPrzedmiot", id: string}
-    | {rodzaj: "zalozony", id: string}
+    | {type: "flag", id: string}
+    | {type: "hasItem", id: string}
+    | {type: "equipped", id: string}
 
 export type Dialogue = {
-    warunki: Requirement[],
+    requirements: Requirement[],
     say: string,
     set: string[],
     give: string | null,
@@ -23,7 +23,7 @@ export type Enemy = {
     attack: number,
     xp: number,
     intro: string | null,
-    standoff: { warunek: Requirement, text: string, set: string[], xp: number } | null
+    standoff: { requirement: Requirement, text: string, set: string[], xp: number } | null
 }
 
 export type Location = {
@@ -45,15 +45,25 @@ export type Level = {
     attack: number,
 }
 
+export type Quest = {
+    id: string;
+    title: string;
+    description: string;
+    startFlag: string;
+    doneFlag: string;
+    reward: { readonly xp: number; readonly money: number };
+};
+
 export type World = {
     start: string, 
     intro: string, 
     ending: string,
     rules: { death: string, levelUpText: string, levels: Level[] },
     player: { xp: number, health: number, money: number, stealthFrom: string },
-    locations: Map<string, Item>,
-    npc: Map<string, { id: string, name: string, dialogues: Dialogue[] }>,
+    locations: Map<string, Location>
+    npcs: Map<string, { id: string, name: string, dialogues: Dialogue[] }>,
     items: Map<string, Item>,
+    flags: Set<string>,
     enemies: Map<string, Enemy>,
     quests: { id: string, title: string, startFlag: string, doneFlag: string,
              reward: { xp: number, money: number} }[],
@@ -63,7 +73,7 @@ export type Battle = {
     enemy: string, 
     enemyHp: number,
     remaining: number,
-    escape: string,
+    fleeTo: string,
     flag: string,
     endsGame: boolean
 }
@@ -78,23 +88,23 @@ export type GameState = {
     hp: number,
     xp: number,
     money: number,
-    rewardsTaken: string[],
+    rewardsClaimed: string[],
     battle: Battle | null,
-    status: "game" | "death" | "win"
+    status: "playing" | "dead" | "won"
 }
 
 export type Action = 
-    | { type: "go", whereTo: string }
+    | { type: "go", to: string }
     | { type: "talk", npc: string }
     | { type: "pickUp", item: string }
     | { type: "equip", item: string }
     | { type: "use", item: string}
-    | { type: "collect", quest: string}
+    | { type: "claim", quest: string}
     | { type: "attack" }
-    | { type: "run" }
+    | { type: "flee" }
     | { type: "newGame" }
 
 export type Result = {
     state: GameState,
-    alert: string[]
+    messages: string[]
 }
