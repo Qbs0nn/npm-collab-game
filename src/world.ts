@@ -167,6 +167,37 @@ export function parseWorld(raw: unknown): World {
         const id = r.str(o.id, `items[${i}].id`)
         const name = r.str(o.name, `item ${i}.name`)
 
+        if(items.has(id)) r.errors.push(`item ${id}: duplicate id`)
         
+        switch(o.type) {
+            case "weapon":
+                items.set(id, {
+                    id,
+                    name, 
+                    type: "weapon",
+                    attackBonus: r.num(o.attackBonus, `item ${id}.attackBonus`)
+                })
+                break
+            case "heal":
+                items.set(id, {
+                    id, 
+                    name, 
+                    type: "heal",
+                    heal: r.num(o.heal, `item ${id}.heal`)
+                })
+                break
+            case "junk":
+            case "quest":
+                items.set(id, { id, name, type: o.type })
+                break
+            default:
+                r.errors.push(`item ${id}.type: unknown "${String(o.type)}"`)
+        }
+    })
+
+    // wrogowie
+    const enemies = new Map<string, Enemy>()
+    r.arr(g.enemies, "enemies").forEach((v, i) => {
+        const o = r.obj(v, `enemies[${i}]`)
     })
 }
