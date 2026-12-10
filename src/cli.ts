@@ -20,3 +20,4 @@ function hasFlag(id: string, state: GameState): boolean {
     return state.flags.includes(id);
 }
 
+    
