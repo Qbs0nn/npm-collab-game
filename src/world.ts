@@ -49,6 +49,124 @@ class Reader {
     }
 }
 
-// export function parseRequirements(s: string): Requirement {
-//     if(s.startsWith("hasItem:"))
-// }
+// napis z JSON do obiektu
+export function parseRequirements(s: string): Requirement {
+     if(s.startsWith("hasItem:"))
+        return { type: "hasItem", id: s.slice("hasItem".length) }
+    if(s.startsWith("isEquipped"))
+        return { type: "equipped", id: s.slice("isEquipped".length) }
+    return { type: "flag", id: s }
+}
+
+// punkty wejscia
+export function loadWorld(path: string): World {
+    const text = readFileSync(path, "utf8")
+    return parseWorld(JSON.parse(text))
+}
+
+export function parseWorld(raw: unknown): World {
+    const r = new Reader()
+
+    // root i zasady giereczki
+    const g = r.obj(r.obj(raw, "root").game, "game")
+    const rules = r.obj(g.rules, "rules")
+    const leveling = r.obj(rules.leveling, "rules.leveling")
+    const player = r.obj(g.player, "player")
+
+    // poziomy postaci
+    const levels: Level[] = r.arr(leveling.levels, "levels").map((v, i) => {
+        const o = r.obj(v, `levels[${i}]`)
+        return  {
+            level: r.num(o.level, `levels[${i}].level`),
+            xp: r.num(o.xp, `levels[${i}].xp`),
+            maxHealth: r.num(o.maxHealth, `levels[${i}].maxHealth`),
+            attack: r.num(o.attack, `levels[${i}].attack`)
+        }
+    })
+
+    // flagi
+    const flags = new Set(
+        r.arr(g.flags, "flags").map((v, i) => {
+            r.str(r.obj(v, `flags[${i}]`).id, `flags[${i}].id`)
+        })
+    )
+
+    // lokacje 
+    const locations = new Map<string, Location>()
+    r.arr(g.locations, "locations").forEach((v, i) => {
+        const o = r.obj(v, `locations[${i}]`)
+        const id = r.str(o.id, `locations[${i}].id`)
+        const at = `location ${i}`
+
+        let encounter: Encounter | null = null
+        if(o.encounter !== undefined) {
+            const e = r.obj(o.encounter, `${at}.encounter`)
+            encounter = {
+                enemy: r.str(e.enemy, `${at}.encounter.enemy`),
+                from: r.optStr(e.from, `${at}.encounter.from`),
+                flag: r.str(e.flag, `${at}.encounter.flag`),
+                endsGame: e.endsGame === true
+            }
+        }
+
+        let guard: Guard | null = null
+        if(o.guard !== undefined) {
+            const gd = r.obj(o.guard, `${at}.guard`)
+            if(gd.skippedBy !== "stealth")
+                r.errors.push(`${at}.guard.skippedBy: only "stealth" supported`)
+            guard = {
+                enemy: r.str(gd.enemy, `${at}.guard.enemy`),
+                count: r.num(gd.count, `${at}.guard.count`),
+                skippedBy: "stealth",
+                flag: r.str(gd.flag, `${at}.guard.flag`)
+            }
+        }
+
+        if(locations.has(id))   r.errors.push(`${at}: duplicate id`)
+
+        locations.set(id, {
+            id, 
+            name: r.str(o.name, `${at}.name`),
+            description: r.str(o.description, `${at}.description`),
+            requires: r.optStr(o.requires, `${at}.requires`),
+            exits: r.strs(o.exits, `${at}.exits`),
+            npcs: r.strs(o.npcs, `${at}.npcs`),
+            items: r.strs(o.items, `${at}.items`),
+            encounter,
+            guard
+        })
+    })
+
+    // npc-ty i dialogi. If-y z JSON sa tutaj w Requirements type
+    const npcs = new Map<string, Npc>()
+    r.arr(g.npcs, "npcs").forEach((v, i) => {
+        const o = r.obj(v, `npcs[${i}]`)
+        const id = r.str(o.id, `npcs[${i}].id`)
+
+        const dialogues: Dialogue[] = r.arr(o.dialogues, `npc ${id}.dialogues`).map((dv, j) => {
+            const at = `npc ${id}.dialogues[${j}]`
+            const d = r.obj(dv, at)
+            return {
+                requirements: r.optStrs(d.if, `${at}.if`).map(parseRequirements),
+                say: r.str(d.say, `${at}.say`),
+                set: r.optStrs(d.set, `${at}.set`),
+                give: r.optStr(d.give, `${at}.give`),
+                take: r.optStr(d.take, `${at}.take`)
+            }
+        })
+
+        if(npcs.has(id)) r.errors.push(`npc ${id}: duplicate id`)
+
+        npcs.set(id, { id, name: r.str(o.name, `npc ${id}.name`), dialogues })
+    })
+
+    // przedmioty -> zaleznie od typu przedmiotu beda inne pola
+    const items = new Map<string, Item>()
+    r.arr(g.items, "items").forEach((v, i) => {
+        const o = r.obj(v, `items[${i}]`)
+        const id = r.str(o.id, `items[${i}].id`)
+        const name = r.str(o.name, `item ${i}.name`)
+
+        
+    })
+}
