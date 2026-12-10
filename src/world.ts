@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { Dialogue, Encounter, Enemy, Guard, Level, Item, Location, Npc, Quest, Requirement, World } from "./types.ts";
 import { isArgumentsObject } from "node:util/types";
+import type { EventEmitterEventMap } from "node:events";
 type Raw = Record<string, unknown>
 
 class Reader {
@@ -199,5 +200,32 @@ export function parseWorld(raw: unknown): World {
     const enemies = new Map<string, Enemy>()
     r.arr(g.enemies, "enemies").forEach((v, i) => {
         const o = r.obj(v, `enemies[${i}]`)
+        const id = r.str(o.id, `enemies[${i}].id`)
+        const at = `enemy ${id}`
+        const stats = r.obj(o.stats, `${at}.stats`)
+
+        let standoff: Enemy["standoff"] = null
+        if(o.standoff !== undefined) {
+            const so = r.obj(o.standoff, `${at}.standoff`)
+            standoff = {
+                requirement: parseRequirements(r.str(so.if, `${at}.standoff.if`)),
+                text: r.str(so.text, `${at}.standoff.text`),
+                set: r.optStrs(so.set, `${at}.standoff.set`),
+                xp: r.num(so.xp, `${at}.standoff.xp`)
+            }
+        }
+
+        if(enemies.has(id)) r.errors.push(`${at}: duplicate id`)
+        enemies.set(id, {
+            id, 
+            name: r.str(o.name, `${at}.name`),
+            health: r.num(stats.health, `${at}.health`),
+            attack: r.num(stats.attack, `${at}.attack`),
+            xp: r.num(o.xp, `${at}.xp`),
+            intro: r.optStr(o.intro, `${at}.intro`),
+            standoff
+        })
     })
+
+    // questy 
 }
