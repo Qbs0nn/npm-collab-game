@@ -1,5 +1,5 @@
 export type Requirement = 
-    | {type: "flag", id: string}
+    | {type: "flag", id: string} 
     | {type: "hasItem", id: string}
     | {type: "equipped", id: string}
 
